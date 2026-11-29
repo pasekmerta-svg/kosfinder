@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/kos.dart';
 import '../providers/auth_provider.dart';
 import '../providers/owner_kos_provider.dart';
+import 'kos_form_screen.dart';
 import 'kos_list_screen.dart';
 
 /// Daftar kos milik pemilik yang sedang login.
@@ -50,6 +51,15 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
       appBar: AppBar(
         title: const Text('Kos Saya'),
         actions: <Widget>[
+          IconButton(
+            tooltip: 'Tambah Kos',
+            icon: const Icon(Icons.add),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const KosFormScreen()),
+              );
+            },
+          ),
           TextButton.icon(
             onPressed: context.watch<AuthProvider>().isLoading ? null : _logout,
             icon: const Icon(Icons.logout),

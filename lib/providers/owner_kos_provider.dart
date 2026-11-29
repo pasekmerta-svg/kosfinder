@@ -18,6 +18,48 @@ class OwnerKosProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isEmpty => !_isLoading && _errorMessage == null && _items.isEmpty;
 
+  Future<bool> addKos({
+    required String ownerId,
+    required String nama,
+    required String areaAlamat,
+    required int hargaBulanan,
+    required String jenisKos,
+    required int sisaKamar,
+    required List<String> fasilitas,
+    required String? catatan,
+    required String nomorHpWa,
+  }) async {
+    if (_isLoading) return false;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.insertKos(
+        ownerId: ownerId,
+        nama: nama,
+        areaAlamat: areaAlamat,
+        hargaBulanan: hargaBulanan,
+        jenisKos: jenisKos,
+        sisaKamar: sisaKamar,
+        fasilitas: fasilitas,
+        catatan: catatan,
+        nomorHpWa: nomorHpWa,
+      );
+      final result = await _repository.fetchKosByOwnerId(ownerId);
+      _items = List<Kos>.unmodifiable(result);
+      return true;
+    } catch (_) {
+      _errorMessage =
+          'Gagal menyimpan kos. Periksa koneksi internet Anda lalu coba lagi.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> loadKos(String ownerId) async {
     if (_isLoading) return;
 
@@ -40,6 +82,12 @@ class OwnerKosProvider extends ChangeNotifier {
     _items = const <Kos>[];
     _isLoading = false;
     _errorMessage = null;
+    notifyListeners();
+  }
+
+  void clearErrorForForm() {
+    _errorMessage =
+        'Sesi pemilik tidak tersedia. Masuk kembali untuk menambah kos.';
     notifyListeners();
   }
 }

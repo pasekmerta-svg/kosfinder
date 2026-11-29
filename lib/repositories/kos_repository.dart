@@ -33,6 +33,37 @@ class KosRepository {
     return rows.map<Kos>(Kos.fromJson).toList();
   }
 
+  /// Menambahkan kos milik pemilik yang sedang login.
+  Future<Kos> insertKos({
+    required String ownerId,
+    required String nama,
+    required String areaAlamat,
+    required int hargaBulanan,
+    required String jenisKos,
+    required int sisaKamar,
+    required List<String> fasilitas,
+    required String? catatan,
+    required String nomorHpWa,
+  }) async {
+    final row = await _supabase
+        .from(_tableName)
+        .insert(<String, dynamic>{
+          'owner_id': ownerId,
+          'nama': nama,
+          'area_alamat': areaAlamat,
+          'harga_bulanan': hargaBulanan,
+          'jenis_kos': jenisKos,
+          'sisa_kamar': sisaKamar,
+          'fasilitas': fasilitas,
+          'catatan': catatan,
+          'nomor_hp_wa': nomorHpWa,
+        })
+        .select()
+        .single();
+
+    return Kos.fromJson(row);
+  }
+
   /// Mengambil detail kos berdasarkan [id], atau `null` jika tidak ditemukan.
   Future<Kos?> fetchKosById(String id) async {
     final row = await _supabase
