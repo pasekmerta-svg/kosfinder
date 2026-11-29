@@ -22,6 +22,17 @@ class KosRepository {
     return rows.map<Kos>(Kos.fromJson).toList();
   }
 
+  /// Mengambil kos milik pemilik yang sedang login.
+  Future<List<Kos>> fetchKosByOwnerId(String ownerId) async {
+    final rows = await _supabase
+        .from(_tableName)
+        .select()
+        .eq('owner_id', ownerId)
+        .order('created_at', ascending: false);
+
+    return rows.map<Kos>(Kos.fromJson).toList();
+  }
+
   /// Mengambil detail kos berdasarkan [id], atau `null` jika tidak ditemukan.
   Future<Kos?> fetchKosById(String id) async {
     final row = await _supabase

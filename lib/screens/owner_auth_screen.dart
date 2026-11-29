@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import 'owner_kos_list_screen.dart';
 
 typedef OwnerAuthSuccessCallback = void Function();
 
@@ -72,7 +73,10 @@ class _OwnerAuthScreenState extends State<OwnerAuthScreen> {
     if (widget.onAuthSuccess != null) {
       widget.onAuthSuccess!();
     } else {
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const OwnerKosListScreen()),
+        (route) => false,
+      );
     }
   }
 
