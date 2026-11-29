@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/app_config.dart';
+import 'providers/auth_provider.dart';
 import 'providers/kos_list_provider.dart';
+import 'repositories/auth_repository.dart';
 import 'repositories/kos_repository.dart';
 import 'screens/kos_list_screen.dart';
 
@@ -24,8 +26,15 @@ class KosFinderApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<KosListProvider>(
-      create: (_) => KosListProvider(KosRepository()),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<KosListProvider>(
+          create: (_) => KosListProvider(KosRepository()),
+        ),
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(AuthRepository()),
+        ),
+      ],
       child: MaterialApp(
         title: 'KosFinder',
         theme: ThemeData(

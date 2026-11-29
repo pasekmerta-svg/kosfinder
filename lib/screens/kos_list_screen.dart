@@ -5,6 +5,7 @@ import '../models/kos.dart';
 import '../providers/kos_list_provider.dart';
 import 'about_screen.dart';
 import 'kos_detail_screen.dart';
+import 'owner_auth_screen.dart';
 
 /// Halaman beranda publik yang menampilkan daftar kos terbaru tanpa login.
 class KosListScreen extends StatefulWidget {
@@ -61,6 +62,17 @@ class _KosListScreenState extends State<KosListScreen> {
       appBar: AppBar(
         title: const Text('KosFinder'),
         actions: <Widget>[
+          IconButton(
+            tooltip: 'Kelola Kos',
+            icon: const Icon(Icons.manage_accounts_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<bool>(
+                  builder: (_) => const OwnerAuthScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'About',
             icon: const Icon(Icons.info_outline),
