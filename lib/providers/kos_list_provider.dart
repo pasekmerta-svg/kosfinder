@@ -26,21 +26,30 @@ class KosListProvider extends ChangeNotifier {
   String? get jenisKos => _jenisKos;
   List<String> get selectedFasilitas =>
       List<String>.unmodifiable(_selectedFasilitas);
+  bool get hasActiveFilters =>
+      _areaQuery.trim().isNotEmpty ||
+      _maxHarga != null ||
+      _jenisKos != null ||
+      _selectedFasilitas.isNotEmpty;
 
   void setAreaQuery(String value) {
     _areaQuery = value;
+    notifyListeners();
   }
 
   void setMaxHarga(int? value) {
     _maxHarga = value;
+    notifyListeners();
   }
 
   void setJenisKos(String? value) {
     _jenisKos = value;
+    notifyListeners();
   }
 
   void setFasilitas(List<String> values) {
     _selectedFasilitas = List<String>.unmodifiable(values);
+    notifyListeners();
   }
 
   void toggleFasilitas(String value) {
@@ -51,6 +60,7 @@ class KosListProvider extends ChangeNotifier {
       current.add(value);
     }
     _selectedFasilitas = List<String>.unmodifiable(current);
+    notifyListeners();
   }
 
   Future<void> applyFilters() async {
