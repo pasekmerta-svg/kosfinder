@@ -36,5 +36,34 @@ class KosRepository {
 
     return Kos.fromJson(row);
   }
-}
 
+  /// Mengambil daftar kos publik dengan pencarian dan filter aktif.
+  Future<List<Kos>> fetchFilteredKos({
+    String? areaAlamat,
+    String? area,
+    int? maxHarga,
+    String? jenisKos,
+    List<String>? fasilitas,
+  }) async {
+    var query = _supabase.from(_tableName).select();
+    final areaQuery = areaAlamat?.trim().isNotEmpty == true
+        ? areaAlamat!.trim()
+        : area?.trim();
+
+    if (areaQuery != null && areaQuery.isNotEmpty) {
+      query = query.ilike('area_alamat', '%$areaQuery%');
+    }
+    if (maxHarga != null) {
+      query = query.lte('harga_bulanan', maxHarga);
+    }
+    if (jenisKos != null && jenisKos.isNotEmpty) {
+      query = query.eq('jenis_kos', jenisKos);
+    }
+    if (fasilitas != null && fasilitas.isNotEmpty) {
+      query = query.contains('fasilitas', fasilitas);
+    }
+
+    final rows = await query.order('created_at', ascending: false);
+    return rows.map<Kos>(Kos.fromJson).toList();
+  }
+}
