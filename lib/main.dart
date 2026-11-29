@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/app_config.dart';
+import 'providers/kos_list_provider.dart';
+import 'repositories/kos_repository.dart';
+import 'screens/kos_list_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,15 +24,14 @@ class KosFinderApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'KosFinder',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-      ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('KosFinder'),
+    return ChangeNotifierProvider<KosListProvider>(
+      create: (_) => KosListProvider(KosRepository()),
+      child: MaterialApp(
+        title: 'KosFinder',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         ),
+        home: const KosListScreen(),
       ),
     );
   }
