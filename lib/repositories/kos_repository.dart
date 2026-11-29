@@ -64,6 +64,50 @@ class KosRepository {
     return Kos.fromJson(row);
   }
 
+  /// Memperbarui kos yang dimiliki [ownerId].
+  Future<Kos> updateKos({
+    required String id,
+    required String ownerId,
+    required String nama,
+    required String areaAlamat,
+    required int hargaBulanan,
+    required String jenisKos,
+    required int sisaKamar,
+    required List<String> fasilitas,
+    required String? catatan,
+    required String nomorHpWa,
+  }) async {
+    final row = await _supabase
+        .from(_tableName)
+        .update(<String, dynamic>{
+          'nama': nama,
+          'area_alamat': areaAlamat,
+          'harga_bulanan': hargaBulanan,
+          'jenis_kos': jenisKos,
+          'sisa_kamar': sisaKamar,
+          'fasilitas': fasilitas,
+          'catatan': catatan,
+          'nomor_hp_wa': nomorHpWa,
+        })
+        .eq('id', id)
+        .eq('owner_id', ownerId)
+        .select()
+        .single();
+
+    return Kos.fromJson(row);
+  }
+
+  /// Menghapus kos milik [ownerId] secara permanen.
+  Future<void> deleteKos({required String id, required String ownerId}) async {
+    await _supabase
+        .from(_tableName)
+        .delete()
+        .eq('id', id)
+        .eq('owner_id', ownerId)
+        .select('id')
+        .single();
+  }
+
   /// Mengambil detail kos berdasarkan [id], atau `null` jika tidak ditemukan.
   Future<Kos?> fetchKosById(String id) async {
     final row = await _supabase

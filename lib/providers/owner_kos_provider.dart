@@ -60,6 +60,71 @@ class OwnerKosProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> updateKos({
+    required String id,
+    required String ownerId,
+    required String nama,
+    required String areaAlamat,
+    required int hargaBulanan,
+    required String jenisKos,
+    required int sisaKamar,
+    required List<String> fasilitas,
+    required String? catatan,
+    required String nomorHpWa,
+  }) async {
+    if (_isLoading) return false;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final updatedKos = await _repository.updateKos(
+        id: id,
+        ownerId: ownerId,
+        nama: nama,
+        areaAlamat: areaAlamat,
+        hargaBulanan: hargaBulanan,
+        jenisKos: jenisKos,
+        sisaKamar: sisaKamar,
+        fasilitas: fasilitas,
+        catatan: catatan,
+        nomorHpWa: nomorHpWa,
+      );
+      _items = List<Kos>.unmodifiable(
+        _items.map((item) => item.id == id ? updatedKos : item).toList(),
+      );
+      return true;
+    } catch (_) {
+      _errorMessage = 'Gagal memperbarui kos. Periksa koneksi internet Anda lalu coba lagi.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteKos({required String id, required String ownerId}) async {
+    if (_isLoading) return false;
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.deleteKos(id: id, ownerId: ownerId);
+      _items = List<Kos>.unmodifiable(_items.where((item) => item.id != id));
+      return true;
+    } catch (_) {
+      _errorMessage =
+          'Gagal menghapus kos. Periksa koneksi internet Anda lalu coba lagi.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> loadKos(String ownerId) async {
     if (_isLoading) return;
 

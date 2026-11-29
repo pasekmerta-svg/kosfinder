@@ -7,7 +7,9 @@ import '../providers/owner_kos_provider.dart';
 
 /// Form tambah kos milik pemilik yang sedang login.
 class KosFormScreen extends StatefulWidget {
-  const KosFormScreen({super.key});
+  const KosFormScreen({super.key, this.kos});
+
+  final Kos? kos;
 
   @override
   State<KosFormScreen> createState() => _KosFormScreenState();
@@ -15,15 +17,32 @@ class KosFormScreen extends StatefulWidget {
 
 class _KosFormScreenState extends State<KosFormScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _namaController = TextEditingController();
-  final TextEditingController _areaController = TextEditingController();
-  final TextEditingController _hargaController = TextEditingController();
-  final TextEditingController _sisaController = TextEditingController();
-  final TextEditingController _hpController = TextEditingController();
-  final TextEditingController _catatanController = TextEditingController();
+  late final TextEditingController _namaController;
+  late final TextEditingController _areaController;
+  late final TextEditingController _hargaController;
+  late final TextEditingController _sisaController;
+  late final TextEditingController _hpController;
+  late final TextEditingController _catatanController;
+  late String _jenisKos;
+  late final Set<String> _selectedFasilitas;
 
-  String _jenisKos = Kos.jenisKosOptions.first;
-  final Set<String> _selectedFasilitas = <String>{};
+  @override
+  void initState() {
+    super.initState();
+    final kos = widget.kos;
+    _namaController = TextEditingController(text: kos?.nama ?? '');
+    _areaController = TextEditingController(text: kos?.areaAlamat ?? '');
+    _hargaController = TextEditingController(
+      text: kos?.hargaBulanan.toString() ?? '',
+    );
+    _sisaController = TextEditingController(
+      text: kos?.sisaKamar.toString() ?? '',
+    );
+    _hpController = TextEditingController(text: kos?.nomorHpWa ?? '');
+    _catatanController = TextEditingController(text: kos?.catatan ?? '');
+    _jenisKos = kos?.jenisKos ?? Kos.jenisKosOptions.first;
+    _selectedFasilitas = Set<String>.from(kos?.fasilitas ?? const <String>[]);
+  }
 
   @override
   void dispose() {
@@ -54,19 +73,41 @@ class _KosFormScreenState extends State<KosFormScreen> {
       return;
     }
 
-    final success = await ownerProvider.addKos(
-      ownerId: user.id,
-      nama: _namaController.text.trim(),
-      areaAlamat: _areaController.text.trim(),
-      hargaBulanan: int.parse(_hargaController.text.trim()),
-      jenisKos: _jenisKos,
-      sisaKamar: int.parse(_sisaController.text.trim()),
-      fasilitas: _selectedFasilitas.toList(),
-      catatan: _catatanController.text.trim().isEmpty
-          ? null
-          : _catatanController.text.trim(),
-      nomorHpWa: _hpController.text.trim(),
-    );
+    final ownerId = user.id;
+    final nama = _namaController.text.trim();
+    final areaAlamat = _areaController.text.trim();
+    final hargaBulanan = int.parse(_hargaController.text.trim());
+    final jenisKos = _jenisKos;
+    final sisaKamar = int.parse(_sisaController.text.trim());
+    final fasilitas = _selectedFasilitas.toList();
+    final catatan = _catatanController.text.trim().isEmpty
+        ? null
+        : _catatanController.text.trim();
+    final nomorHpWa = _hpController.text.trim();
+    final success = widget.kos == null
+        ? await ownerProvider.addKos(
+            ownerId: ownerId,
+            nama: nama,
+            areaAlamat: areaAlamat,
+            hargaBulanan: hargaBulanan,
+            jenisKos: jenisKos,
+            sisaKamar: sisaKamar,
+            fasilitas: fasilitas,
+            catatan: catatan,
+            nomorHpWa: nomorHpWa,
+          )
+        : await ownerProvider.updateKos(
+            id: widget.kos!.id,
+            ownerId: ownerId,
+            nama: nama,
+            areaAlamat: areaAlamat,
+            hargaBulanan: hargaBulanan,
+            jenisKos: jenisKos,
+            sisaKamar: sisaKamar,
+            fasilitas: fasilitas,
+            catatan: catatan,
+            nomorHpWa: nomorHpWa,
+          );
 
     if (!mounted) return;
     if (success) {
@@ -77,7 +118,9 @@ class _KosFormScreenState extends State<KosFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Kos')),
+      appBar: AppBar(
+        title: Text(widget.kos == null ? 'Tambah Kos' : 'Ubah Kos'),
+      ),
       body: Consumer<OwnerKosProvider>(
         builder: (context, provider, _) {
           return SingleChildScrollView(

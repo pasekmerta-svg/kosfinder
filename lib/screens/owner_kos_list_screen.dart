@@ -45,6 +45,44 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
     }
   }
 
+  Future<void> _editKos(Kos kos) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => KosFormScreen(kos: kos)),
+    );
+  }
+
+  Future<void> _confirmDelete(Kos kos) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus Kos?'),
+        content: Text(
+          'Kos "${kos.nama}" akan dihapus permanen. Tindakan ini tidak dapat '
+          'dibatalkan.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true || !mounted) return;
+    final ownerId = context.read<AuthProvider>().currentUser?.id;
+    if (ownerId == null) return;
+
+    await context.read<OwnerKosProvider>().deleteKos(
+      id: kos.id,
+      ownerId: ownerId,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,7 +112,8 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (ownerProvider.errorMessage != null) {
+          if (ownerProvider.errorMessage != null &&
+              ownerProvider.items.isEmpty) {
             return _OwnerErrorView(
               message: ownerProvider.errorMessage!,
               onRetry: () {
@@ -95,13 +134,47 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
                 await ownerProvider.loadKos(user.id);
               }
             },
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: ownerProvider.items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                return _OwnerKosCard(kos: ownerProvider.items[index]);
-              },
+            child: Column(
+              children: <Widget>[
+                if (ownerProvider.errorMessage != null)
+                  Material(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(child: Text(ownerProvider.errorMessage!)),
+                          TextButton(
+                            onPressed: () {
+                              if (user != null) {
+                                ownerProvider.loadKos(user.id);
+                              }
+                            },
+                            child: const Text('Coba Lagi'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: ownerProvider.items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final kos = ownerProvider.items[index];
+                      return _OwnerKosCard(
+                        kos: kos,
+                        onEdit: () => _editKos(kos),
+                        onDelete: () => _confirmDelete(kos),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -111,9 +184,15 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
 }
 
 class _OwnerKosCard extends StatelessWidget {
-  const _OwnerKosCard({required this.kos});
+  const _OwnerKosCard({
+    required this.kos,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   final Kos kos;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +230,20 @@ class _OwnerKosCard extends StatelessWidget {
                     isPenuh ? 'Penuh' : 'Sisa ${kos.sisaKamar} kamar',
                     style: theme.textTheme.labelMedium,
                   ),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Aksi ${kos.nama}',
+                  onSelected: (action) {
+                    if (action == 'edit') onEdit();
+                    if (action == 'delete') onDelete();
+                  },
+                  itemBuilder: (context) => const <PopupMenuEntry<String>>[
+                    PopupMenuItem<String>(value: 'edit', child: Text('Ubah')),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      child: Text('Hapus'),
+                    ),
+                  ],
                 ),
               ],
             ),
