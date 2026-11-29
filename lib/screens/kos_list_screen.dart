@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../models/kos.dart';
 import '../providers/kos_list_provider.dart';
+import 'about_screen.dart';
+import 'kos_detail_screen.dart';
 
 /// Halaman beranda publik yang menampilkan daftar kos terbaru tanpa login.
 class KosListScreen extends StatefulWidget {
@@ -26,7 +28,22 @@ class _KosListScreenState extends State<KosListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('KosFinder')),
+      appBar: AppBar(
+        title: const Text('KosFinder'),
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'About',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AboutScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: Consumer<KosListProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading && provider.items.isEmpty) {
@@ -61,8 +78,19 @@ class _KosListScreenState extends State<KosListScreen> {
                     padding: const EdgeInsets.all(16),
                     itemCount: provider.items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) =>
-                        _KosCard(kos: provider.items[index]),
+                    itemBuilder: (context, index) {
+                      final kos = provider.items[index];
+                      return _KosCard(
+                        kos: kos,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => KosDetailScreen(kosId: kos.id),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
               ],
@@ -75,9 +103,10 @@ class _KosListScreenState extends State<KosListScreen> {
 }
 
 class _KosCard extends StatelessWidget {
-  const _KosCard({required this.kos});
+  const _KosCard({required this.kos, required this.onTap});
 
   final Kos kos;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -86,59 +115,64 @@ class _KosCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    kos.nama,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      kos.nama,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                _StatusBadge(kos: kos),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _InfoRow(
-              icon: Icons.location_on_outlined,
-              text: kos.areaAlamat,
-            ),
-            const SizedBox(height: 4),
-            _InfoRow(
-              icon: Icons.payments_outlined,
-              text: '${_formatRupiah(kos.hargaBulanan)} / bulan',
-            ),
-            const SizedBox(height: 4),
-            _InfoRow(
-              icon: Icons.people_outline,
-              text: 'Kos ${kos.jenisKos}',
-            ),
-            if (kos.fasilitas.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: kos.fasilitas
-                    .map(
-                      (fasilitas) => Chip(
-                        label: Text(fasilitas),
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        backgroundColor: colorScheme.surfaceContainerHighest,
-                      ),
-                    )
-                    .toList(),
+                  const SizedBox(width: 8),
+                  _StatusBadge(kos: kos),
+                ],
               ),
+              const SizedBox(height: 8),
+              _InfoRow(
+                icon: Icons.location_on_outlined,
+                text: kos.areaAlamat,
+              ),
+              const SizedBox(height: 4),
+              _InfoRow(
+                icon: Icons.payments_outlined,
+                text: '${_formatRupiah(kos.hargaBulanan)} / bulan',
+              ),
+              const SizedBox(height: 4),
+              _InfoRow(
+                icon: Icons.people_outline,
+                text: 'Kos ${kos.jenisKos}',
+              ),
+              if (kos.fasilitas.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: kos.fasilitas
+                      .map(
+                        (fasilitas) => Chip(
+                          label: Text(fasilitas),
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          backgroundColor: colorScheme.surfaceContainerHighest,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
